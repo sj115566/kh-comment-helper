@@ -1,0 +1,9 @@
+# 參考用的他校程式碼，不公開
+成績自動填入.txt
+
+# 本機工具設定
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

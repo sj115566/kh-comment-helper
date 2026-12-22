@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末評語小幫手</title>
+<style>
+  :root{--p:#7c3aed;--p2:#ede9fe;--ink:#243036;--mut:#64748b;--line:#e2e8f0;--good:#0f766e;--goodbg:#ccfbf1;--warn:#b45309;--warnbg:#fef3c7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f8fafc;line-height:1.6}
+  header{background:var(--p);color:#fff;padding:22px 24px}
+  header h1{margin:0;font-size:24px}
+  header p{margin:4px 0 0;opacity:.9}
+  main{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+  .step b{display:block;color:var(--p);font-size:15px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+  section h2{margin:0 0 12px;font-size:19px}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  label.f{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
+  select,input[type=number],input[type=text],textarea{font:inherit;font-size:15px;color:var(--ink);border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--p);background:#fff;color:var(--p);padding:6px 14px}
+  button.pri{background:var(--p);color:#fff}
+  button.big{font-size:17px;padding:10px 22px}
+  button:disabled{opacity:.5;cursor:default}
+  .note{font-size:13px;color:var(--mut)}
+  .privacy{background:var(--warnbg);color:#78350f;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .layout{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding:6px}
+  td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+  tr.stu{cursor:pointer}
+  tr.stu.active td{background:var(--p2)}
+  td.seat{width:46px;font-weight:700;text-align:center}
+  td.name{width:90px;color:var(--mut)}
+  td.note input{width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;border-radius:999px;padding:1px 10px;border:1px solid transparent}
+  .chip.good{background:var(--goodbg);color:var(--good)}
+  .chip.warn{background:var(--warnbg);color:var(--warn)}
+  .chip.role{background:#dbeafe;color:#1d4ed8}
+  .chip .x{cursor:pointer;opacity:.6}
+  .palette{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+  .palette h3{margin:10px 0 6px;font-size:14px;color:var(--mut)}
+  .palette h3:first-of-type{margin-top:0}
+  .pal{display:flex;flex-wrap:wrap;gap:5px}
+  .pal button{font-size:13px;padding:2px 10px;border-radius:999px}
+  .pal button.good{border-color:#5eead4;color:var(--good)}
+  .pal button.warn{border-color:#fcd34d;color:var(--warn)}
+  .pal button.role{border-color:#93c5fd;color:#1d4ed8}
+  .pal button.on.good{background:var(--goodbg)}
+  .pal button.on.warn{background:var(--warnbg)}
+  .pal button.on.role{background:#dbeafe}
+  .who{font-size:16px;font-weight:700;margin-bottom:6px}
+  .nav{display:flex;gap:6px;margin:8px 0}
+  .nav button{flex:1}
+  #prompt{width:100%;height:320px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+  .ai a{display:inline-block;margin-right:8px;color:var(--p)}
+  .bm{display:inline-block;background:var(--p);color:#fff;padding:12px 24px;border-radius:10px;font-size:18px;text-decoration:none;font-weight:700}
+  details summary{cursor:pointer;color:var(--p)}
+  dialog{border:0;border-radius:14px;padding:20px;max-width:520px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .ext{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.ext{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.palette{position:static}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>期末評語小幫手</h1>
+  <p>點選每位學生的特質 → 產生提示詞給 AI 寫評語 → 用書籤一鍵填回校務系統　<small style="opacity:.75">v1.1</small></p>
+</header>
+<main>
+  <div class="steps">
+    <div class="step"><b>① 標記學生特質</b>在下方點選每位學生的優點、待加強與擔任職務，也可以補充一句觀察。</div>
+    <div class="step"><b>② 複製提示詞給 AI</b>貼到 ChatGPT、Gemini、Claude 等任一個 AI，AI 會照固定格式寫好全班評語。</div>
+    <div class="step"><b>③ 書籤填回校務系統</b>複製 AI 的回覆，到「文字描述總評」點書籤貼上，檢查後按「存檔」。</div>
+  </div>
+
+  <section>
+    <h2>評語設定</h2>
+    <div class="row">
+      <label class="f">年段
+        <select id="optGrade"><option value="低年級（一、二年級）">低年級</option><option value="中年級（三、四年級）" selected>中年級</option><option value="高年級（五、六年級）">高年級</option></select></label>
+      <label class="f">每則字數
+        <select id="optLen"><option value="50～80">50～80 字</option><option value="80～120" selected>80～120 字</option><option value="120～180">120～180 字</option><option value="180～250">180～250 字</option></select></label>
+      <label class="f">語氣
+        <select id="optTone"><option value="溫暖、真誠、具體" selected>溫暖鼓勵</option><option value="具體、客觀、務實">具體務實</option><option value="活潑、親切、有朝氣">活潑親切</option></select></label>
+      <label class="f">寫給誰看
+        <select id="optVoice"><option value="student" selected>對學生說（用「你」）</option><option value="parent">寫給家長（用「孩子」）</option></select></label>
+      <label class="f">沒有標記的學生
+        <select id="optEmpty"><option value="generic" selected>寫通用的鼓勵評語</option><option value="skip">不要寫（我自己填）</option></select></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="f">學生人數
+        <input type="number" id="optCount" min="1" max="45" value="25" style="width:90px"></label>
+      <div style="align-self:flex-end"><button id="btnRoster">貼上全班名單（選用）</button></div>
+      <div style="align-self:flex-end"><button id="btnClear">清除全部資料</button></div>
+    </div>
+    <div class="privacy">🔒 <b>個資保護：</b>姓名只顯示在這個頁面幫你辨認學生，<b>不會放進提示詞</b>，AI 只會看到座號和特質。補充欄請不要寫姓名、家庭、特教或醫療等敏感資訊（若補充欄中出現名單上的姓名，會自動換成「同學」）。資料只存在你這台電腦的瀏覽器裡。</div>
+  </section>
+
+  <div class="layout">
+    <section style="margin:0">
+      <h2>學生特質</h2>
+      <p class="note" style="margin-top:-6px">點一列選取學生，再點右邊的特質標籤。鍵盤 ↑ ↓ 可以切換學生（游標不在輸入框時）。</p>
+      <table>
+        <thead><tr><th>座號</th><th>姓名</th><th>特質（點 × 移除）</th><th style="width:34%">補充觀察（選填）</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+    <aside class="palette" id="palette"></aside>
+  </div>
+
+  <section style="margin-top:18px">
+    <h2>產生提示詞</h2>
+    <div class="row">
+      <button class="pri big" id="btnCopy">複製提示詞</button>
+      <span id="stat" class="note"></span>
+    </div>
+    <p class="ai">複製後開啟任一個 AI 貼上：
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+      <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+      <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+      <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot</a></p>
+    <details><summary>預覽提示詞內容</summary><textarea id="prompt" readonly></textarea></details>
+    <p class="note">AI 回覆後，按它程式碼框右上角的「複製」，再到校務系統用書籤貼上。不滿意某幾位的評語，可以請 AI「重寫 3、7 號，格式不變」，再只貼那幾行。</p>
+  </section>
+
+  <section>
+    <h2>已經有其他評語產生器的提示詞？</h2>
+    <p class="note" style="margin-top:-6px">網路上其他工具產生的提示詞，AI 可能輸出成表格、分段或附上姓名，書籤會讀不懂。把它貼在這裡，會自動在最後加上書籤需要的輸出格式（上方「寫給誰看」的設定也會套用）。</p>
+    <div class="ext">
+      <div>
+        <label class="f" style="color:var(--ink)"><b>① 貼上其他工具的提示詞</b>
+          <textarea id="extIn" style="width:100%;height:200px" placeholder="把其他評語產生器複製的整段提示詞貼在這裡……"></textarea></label>
+        <label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="extNames" checked> 把名單上的姓名換成座號（需先「貼上全班名單」）</label>
+        <div id="extInfo" class="note" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <label class="f" style="color:var(--ink)"><b>② 加上格式要求後的提示詞</b>
+          <textarea id="extOut" readonly style="width:100%;height:200px;font-size:13px"></textarea></label>
+        <button class="pri" id="btnExtCopy" style="margin-top:6px" disabled>複製這段給 AI</button>
+      </div>
+    </div>
+    <div class="privacy" style="background:var(--p2);color:var(--ink)">
+      <b>AI 已經回覆了，但格式不對？</b>（例如做成表格、評語分好幾段、前面寫了姓名）<br>
+      不用重來：按下面的按鈕，把複製的訊息貼到<b>同一個 AI 對話</b>送出，AI 就會用正確格式重新輸出。<br>
+      <button id="btnFix" style="margin-top:6px">複製「修正格式」訊息</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>安裝「評語自動填入」書籤（只需一次）</h2>
+    <p>把紫色按鈕<b>按住拖到瀏覽器上方的書籤列</b>再放開（看不到書籤列請按 Ctrl+Shift+B）。</p>
+    <p><a class="bm" data-file="comment-fill.js" data-name="評語自動填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 評語自動填入</a></p>
+    <ol>
+      <li>校務系統 → C00成績管理 → 01單科成績編修 → <b>文字描述總評</b>，選班級按「帶出」。</li>
+      <li>點書籤列的「評語自動填入」，把 AI 的回覆貼上，按「開始填入」。</li>
+      <li>檢查紫色格子（紅色＝超過 300 字），<b>最後自己按表格下方的「存檔」</b>。</li>
+    </ol>
+    <p class="note">小技巧：書籤面板上有「複製全班座號名單」，複製後回到這頁按「貼上全班名單」，就能看到姓名對照。</p>
+    <details><summary>拖不動？改用複製書籤碼</summary>
+      <p>到書籤管理員新增書籤，名稱填「評語自動填入」，網址貼上：</p>
+      <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="comment-fill.js"></textarea>
+    </details>
+  </section>
+
+  <section>
+    <h2>加碼：用評語自動填「生活檢核表」</h2>
+    <p>評語填好之後，這個書籤會讀取每位學生的評語，請 AI 判斷生活檢核表 25 個項目的等級（完全做到／大部份做到／待改進），並幫每個類別寫好「具體建議」，再幫你填進系統。</p>
+    <p><a class="bm" style="background:#0f766e" data-file="life-fill.js" data-name="生活檢核表填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 生活檢核表填入</a></p>
+    <ol>
+      <li>在校務系統先打開「文字描述總評」（帶出班級），再打開 C00成績管理 → 01單科成績編修 → <b>生活檢核表</b>。兩個分頁都開著，書籤就能直接讀到評語；沒開的話也可以手動貼上「座號：評語」。</li>
+      <li>點書籤 → 「複製提示詞」→ 貼給 AI。</li>
+      <li>把 AI 的回覆貼回書籤 → 「檢查內容」，可以先看每位學生的等級和建議，不滿意直接改文字。</li>
+      <li>選擇填入方式：
+        <ul>
+          <li><b>半自動（推薦）</b>：書籤先填好目前這位，你檢查後按系統的「存檔」，跳到下一位時會自動填好。</li>
+          <li><b>全自動</b>：書籤一位一位填入並存檔，跑完再抽查。</li>
+        </ul></li>
+    </ol>
+    <p class="note">AI 的判斷原則：評語沒提到的項目給「大部份做到」，評語明確稱讚的給「完全做到」，只有評語明確提到的問題才給「待改進」。每個類別都會產生一則具體建議，老師可以在「檢查內容」或填入後再修改、刪除。</p>
+    <details><summary>拖不動？改用複製書籤碼</summary>
+      <p>到書籤管理員新增書籤，名稱填「生活檢核表填入」，網址貼上：</p>
+      <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="life-fill.js"></textarea>
+    </details>
+  </section>
+</main>
+
+<dialog id="dlgRoster">
+  <h3 style="margin-top:0">貼上全班名單</h3>
+  <p class="note">從書籤的「複製全班座號名單」或 Excel 複製「座號、姓名」兩欄貼上。姓名只留在這個頁面，不會進提示詞。</p>
+  <textarea id="rosterText" style="width:100%;height:220px" placeholder="1	王小明&#10;2	李小華"></textarea>
+  <div class="row" style="margin-top:10px;justify-content:flex-end">
+    <button id="rosterCancel">取消</button><button class="pri" id="rosterOk">套用</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+// 產生「載入器」書籤：書籤只放一小段程式，點下去才從這個網站抓最新版的 .js，
+// 所以之後更新網站上的 .js，老師不用重新安裝書籤。
+(function () {
+  var online = /^https?:$/.test(location.protocol);
+  function loader(file, name) {
+    var u = new URL(file, location.href).href.replace(/'/g, '%27');
+    return "javascript:(function(){var s=document.createElement('script');s.charset='utf-8';" +
+      "s.src='" + u + "?t='+Date.now();" +
+      "s.onerror=function(){alert('無法載入「" + name + "」，請確認網路連線後再試一次。')};" +
+      "(document.body||document.documentElement).appendChild(s);})();";
+  }
+  var names = {};
+  Array.prototype.forEach.call(document.querySelectorAll('a.bm[data-file]'), function (a) {
+    names[a.dataset.file] = a.dataset.name;
+    if (online) a.href = loader(a.dataset.file, a.dataset.name);
+    else { a.style.opacity = '.5'; a.title = '要部署到網站後才能安裝'; }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('textarea[data-code]'), function (t) {
+    t.value = online ? loader(t.dataset.code, names[t.dataset.code] || '') : '（要把網頁部署到網站後，這裡才會出現書籤碼）';
+  });
+  if (!online) {
+    Array.prototype.forEach.call(document.querySelectorAll('a.bm[data-file]'), function (a) {
+      var w = document.createElement('div');
+      w.className = 'privacy';
+      w.textContent = '⚠ 你現在是直接打開電腦裡的檔案，書籤還不能用。請把整個 docs 資料夾上傳到網站（例如 GitHub Pages），從網址打開後再安裝書籤。';
+      a.parentNode.parentNode.insertBefore(w, a.parentNode);
+    });
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var TAGS = {
+    good: { title: '優點', groups: {
+      '學習': ['上課專心', '主動發問', '作業認真', '學習進步', '喜愛閱讀', '思考靈活', '語文表達佳', '數理能力強', '有創意'],
+      '品格': ['有禮貌', '樂於助人', '負責盡職', '誠實', '守秩序', '有愛心', '有耐心', '樂觀開朗'],
+      '人際與才藝': ['人緣好', '團隊合作佳', '有領導力', '運動表現佳', '美術表現佳', '音樂表現佳']
+    }},
+    warn: { title: '待加強（會用鼓勵方式寫）', groups: {
+      '': ['上課易分心', '作業常遲交', '容易粗心', '字跡需加強', '情緒管理', '與同學相處', '較少發言', '整理習慣', '生活常規', '做事拖延']
+    }},
+    role: { title: '擔任職務', groups: {
+      '': ['班長', '副班長', '學藝股長', '風紀股長', '衛生股長', '總務股長', '體育股長', '小老師', '糾察隊', '志工服務']
+    }}
+  };
+  var KEY = 'commentHelper.v1';
+  var state = load() || { count: 25, roster: {}, stu: {}, opts: {}, custom: [] };
+  var active = 1;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} render.prompt(); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function stu(n) { return state.stu[n] || (state.stu[n] = { tags: [], note: '' }); }
+  function kindOf(tag) {
+    for (var k in TAGS) for (var g in TAGS[k].groups) if (TAGS[k].groups[g].indexOf(tag) >= 0) return k;
+    var c = state.custom.filter(function (x) { return x.t === tag; })[0];
+    return c ? c.k : 'good';
+  }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 1800); }
+
+  // ---- 設定 ----
+  ['optGrade', 'optLen', 'optTone', 'optVoice', 'optEmpty'].forEach(function (id) {
+    if (state.opts[id]) $(id).value = state.opts[id];
+    $(id).onchange = function () { state.opts[id] = this.value; save(); };
+  });
+  $('optCount').value = state.count;
+  $('optCount').onchange = function () {
+    var n = Math.max(1, Math.min(45, parseInt(this.value, 10) || 1));
+    this.value = n; state.count = n; if (active > n) active = n; render.table(); save();
+  };
+
+  // ---- 名單 ----
+  $('btnRoster').onclick = function () {
+    $('rosterText').value = Object.keys(state.roster).sort(function (a, b) { return a - b; }).map(function (k) { return k + '\t' + state.roster[k]; }).join('\n');
+    $('dlgRoster').showModal();
+  };
+  $('rosterCancel').onclick = function () { $('dlgRoster').close(); };
+  $('rosterOk').onclick = function () {
+    var roster = {}, max = 0;
+    $('rosterText').value.split(/\r?\n/).forEach(function (ln) {
+      ln = ln.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      var m = ln.match(/^\s*0*(\d{1,2})\s*(?:號)?\s*[\t,，、:：\s]\s*(.+?)\s*$/);
+      if (m) { roster[+m[1]] = m[2].split(/[\t,，]/)[0].trim(); max = Math.max(max, +m[1]); }
+    });
+    if (!max) { alert('看不懂名單格式，請用「座號 姓名」一行一位。'); return; }
+    state.roster = roster; state.count = max; $('optCount').value = max;
+    $('dlgRoster').close(); render.table(); save(); render.external(); toast('已套用 ' + Object.keys(roster).length + ' 位學生名單');
+  };
+  $('btnClear').onclick = function () {
+    if (!confirm('確定要清除所有學生的特質、補充與名單嗎？（設定會保留）')) return;
+    state.stu = {}; state.roster = {}; render.table(); save();
+  };
+
+  // ---- 表格 ----
+  var render = {};
+  render.table = function () {
+    var html = '';
+    for (var n = 1; n <= state.count; n++) {
+      var s = stu(n);
+      html += '<tr class="stu' + (n === active ? ' active' : '') + '" data-n="' + n + '">' +
+        '<td class="seat">' + n + '</td><td class="name">' + esc(state.roster[n] || '') + '</td>' +
+        '<td><div class="chips">' + s.tags.map(function (t) {
+          return '<span class="chip ' + kindOf(t) + '">' + esc(t) + '<span class="x" data-t="' + esc(t) + '">×</span></span>';
+        }).join('') + '</div></td>' +
+        '<td class="note"><input type="text" data-n="' + n + '" value="' + esc(s.note) + '" placeholder="例：運動會大隊接力最後一棒"></td></tr>';
+    }
+    $('tbody').innerHTML = html;
+    render.palette();
+  };
+  $('tbody').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr.stu'); if (!tr) return;
+    var n = +tr.dataset.n;
+    if (e.target.classList.contains('x')) {
+      var s = stu(n); s.tags = s.tags.filter(function (t) { return t !== e.target.dataset.t; });
+      active = n; render.table(); save(); return;
+    }
+    setActive(n, e.target.tagName !== 'INPUT');
+  });
+  $('tbody').addEventListener('input', function (e) {
+    if (e.target.dataset.n) { stu(+e.target.dataset.n).note = e.target.value; save(); }
+  });
+  $('tbody').addEventListener('focusin', function (e) {
+    if (e.target.dataset.n && +e.target.dataset.n !== active) setActive(+e.target.dataset.n, false);
+  });
+  function setActive(n, scroll) {
+    active = Math.max(1, Math.min(state.count, n));
+    Array.prototype.forEach.call(document.querySelectorAll('tr.stu'), function (tr) { tr.classList.toggle('active', +tr.dataset.n === active); });
+    if (scroll) { var tr = document.querySelector('tr.stu[data-n="' + active + '"]'); tr && tr.scrollIntoView({ block: 'nearest' }); }
+    render.palette();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $('dlgRoster').open) return;
+    if (e.key === 'ArrowDown') { setActive(active + 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { setActive(active - 1, true); e.preventDefault(); }
+  });
+
+  // ---- 標籤面板 ----
+  render.palette = function () {
+    var s = stu(active);
+    var h = '<div class="who">' + active + ' 號' + (state.roster[active] ? ' ' + esc(state.roster[active]) : '') + '</div>' +
+      '<div class="nav"><button data-go="-1">↑ 上一位</button><button data-go="1">下一位 ↓</button></div>';
+    for (var k in TAGS) {
+      for (var g in TAGS[k].groups) {
+        var list = TAGS[k].groups[g].concat(g === Object.keys(TAGS[k].groups).slice(-1)[0] ? state.custom.filter(function (c) { return c.k === k; }).map(function (c) { return c.t; }) : []);
+        h += '<h3>' + TAGS[k].title + (g ? '・' + g : '') + '</h3><div class="pal">' + list.map(function (t) {
+          return '<button class="' + k + (s.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>';
+        }).join('') + '</div>';
+      }
+    }
+    h += '<h3>自訂標籤</h3><div class="row" style="gap:6px"><input type="text" id="newTag" placeholder="例：熱心環保" style="flex:1;min-width:0">' +
+      '<select id="newKind"><option value="good">優點</option><option value="warn">待加強</option><option value="role">職務</option></select>' +
+      '<button id="addTag">新增</button></div>';
+    $('palette').innerHTML = h;
+    $('addTag').onclick = function () {
+      var t = $('newTag').value.trim(); if (!t) return;
+      if (!state.custom.some(function (c) { return c.t === t; })) state.custom.push({ t: t, k: $('newKind').value });
+      var s2 = stu(active); if (s2.tags.indexOf(t) < 0) s2.tags.push(t);
+      render.table(); save();
+    };
+  };
+  $('palette').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.go) { setActive(active + (+b.dataset.go), true); return; }
+    if (!b.dataset.t) return;
+    var s = stu(active), t = b.dataset.t, i = s.tags.indexOf(t);
+    if (i >= 0) s.tags.splice(i, 1); else s.tags.push(t);
+    render.table(); save();
+  });
+
+  // ---- 提示詞 ----
+  function scrubNames(text) {
+    var names = Object.keys(state.roster).map(function (k) { return state.roster[k]; }).filter(function (n) { return n && n.length >= 2; });
+    names.sort(function (a, b) { return b.length - a.length; });
+    names.forEach(function (n) { text = text.split(n).join('同學'); });
+    return text;
+  }
+  function buildPrompt() {
+    var o = { grade: $('optGrade').value, len: $('optLen').value, tone: $('optTone').value, voice: $('optVoice').value, empty: $('optEmpty').value };
+    var maxLen = Math.min(280, parseInt(o.len.split('～')[1], 10) + 60);
+    var lines = [], blank = 0, filled = 0;
+    for (var n = 1; n <= state.count; n++) {
+      var s = stu(n), good = [], warn = [], role = [];
+      s.tags.forEach(function (t) { ({ good: good, warn: warn, role: role })[kindOf(t)].push(t); });
+      var note = scrubNames(s.note.trim());
+      var parts = [];
+      if (role.length) parts.push('擔任' + role.join('、'));
+      if (good.length) parts.push('優點：' + good.join('、'));
+      if (warn.length) parts.push('可加強：' + warn.join('、'));
+      if (note) parts.push('老師觀察：' + note);
+      if (!parts.length) { blank++; if (o.empty === 'skip') continue; parts.push('無'); } else filled++;
+      lines.push(n + '：' + parts.join('；'));
+    }
+    var voiceRule = o.voice === 'student'
+      ? '以「你」直接對學生說話。評語中不要出現學生姓名，也不要寫「該生」。'
+      : '以老師寫給家長的口吻，稱學生為「孩子」。評語中不要出現學生姓名，也不要寫「該生」。';
+    var p = [
+      '你是一位資深的台灣國小導師，請幫我撰寫' + o.grade + '學生的學期末「文字描述總評」，這些評語會出現在成績單上，家長與學生都會看到。',
+      '',
+      '【撰寫規則】',
+      '1. 使用台灣慣用的繁體中文，語氣' + o.tone + '，用詞符合' + o.grade + '學生與家長能理解的程度。',
+      '2. 每位學生一則評語，長度約 ' + o.len + ' 字，絕對不可超過 ' + maxLen + ' 字。',
+      '3. 先寫具體優點；資料中有「可加強」的項目時，用正向、鼓勵的方式寫成一項可以努力的方向，不要直接批評。',
+      '4. ' + voiceRule,
+      '5. 不要使用負面標籤或診斷性字眼（例如：懶惰、笨、過動），不要和其他同學比較，不要提到分數或排名。',
+      '6. 每位學生的評語要有差異，避免整班都用相同句型或相同開頭。',
+      '7. 只根據我提供的資料撰寫，可以合理延伸描述，但不要編造沒有提到的具體事件、比賽或才藝。',
+      o.empty === 'generic' ? '8. 資料只寫「無」的學生，寫一則通用、正向的鼓勵評語。' : '8. 只撰寫下面列出的座號。',
+      '',
+      '【輸出格式】（非常重要，程式會自動讀取）'
+    ].concat(formatRules({ count: lines.length, voice: o.voice }), [
+      '',
+      '【學生資料】（座號：擔任職務；優點；可加強；老師觀察）'
+    ], lines).join('\n');
+    return { text: p, count: lines.length, filled: filled, blank: blank };
+  }
+
+  // 書籤讀得懂的輸出格式（本工具與外部提示詞共用）
+  function formatRules(o) {
+    var you = o.voice === 'parent' ? '孩子' : '你';
+    var r = [
+      '- 全部放在同一個程式碼區塊（```）裡，區塊外面不要寫任何說明文字。',
+      '- 一位學生一行，格式為：座號：評語',
+      '- 座號用阿拉伯數字，後面接全形冒號「：」，冒號後直接接評語。',
+      '- 一則評語必須寫在同一行，中間不可以換行、不可以分段、不可以分項。',
+      '- 不要加標題列、編號符號、粗體、表格或任何額外符號。'
+    ];
+    if (o.external) {
+      r.push('- 評語內容中不要出現學生姓名，請改用「' + you + '」稱呼或省略主詞。');
+      r.push('- 如果學生資料有座號（例如「3號」），就用那個座號；如果沒有座號，依學生在資料中出現的順序，從 1 開始編號。');
+      r.push('- 每則評語絕對不可超過 280 字（系統上限 300 字）。');
+      r.push('- 依座號由小到大，每位學生都要輸出，不可以漏掉或合併。');
+    } else {
+      r.push('- 依座號由小到大輸出下面列出的每一個座號，不可以漏掉、合併或新增座號（共 ' + o.count + ' 位）。');
+    }
+    r.push('', '輸出範例：', '1：' + you + '上課總是專心聆聽，……', '2：' + you + '樂於幫助同學，……');
+    return r;
+  }
+
+  // ---- 外部提示詞相容 ----
+  function namesToSeats(text) {
+    var list = Object.keys(state.roster).map(function (k) { return { seat: k, name: state.roster[k] }; })
+      .filter(function (x) { return x.name && x.name.length >= 2; })
+      .sort(function (a, b) { return b.name.length - a.name.length; });
+    var hit = 0;
+    list.forEach(function (x) {
+      var parts = text.split(x.name);
+      if (parts.length > 1) { hit++; text = parts.join(x.seat + '號'); }
+    });
+    return { text: text, hit: hit };
+  }
+  function buildExternal() {
+    var raw = $('extIn').value.trim();
+    if (!raw) return null;
+    var conv = $('extNames').checked ? namesToSeats(raw) : { text: raw, hit: 0 };
+    var hasSeat = /(^|[\s,，、:：|])\d{1,2}\s*號/.test(conv.text) || /^\s*\d{1,2}\s*[.、:：)\t]/m.test(conv.text);
+    var text = conv.text + '\n\n' + [
+      '────────',
+      '【輸出格式（最優先）】',
+      '以上的評語會用程式自動填入學校系統，所以請忽略上面所有關於「輸出格式、表格、標題、分項」的要求，只用下面的格式輸出：'
+    ].concat(formatRules({ external: true, voice: $('optVoice').value })).join('\n');
+    return { text: text, hit: conv.hit, hasSeat: hasSeat };
+  }
+  render.external = function () {
+    var r = buildExternal();
+    var info = $('extInfo');
+    $('btnExtCopy').disabled = !r;
+    if (!r) { $('extOut').value = ''; info.innerHTML = ''; return; }
+    $('extOut').value = r.text;
+    var msgs = [];
+    if (r.hit) msgs.push('✅ 已把 ' + r.hit + ' 位學生的姓名換成座號（AI 不會看到姓名）。');
+    else if ($('extNames').checked && !Object.keys(state.roster).length) msgs.push('⚠ 還沒貼上全班名單，所以沒辦法把姓名換成座號。建議先按上方「貼上全班名單」。');
+    else if ($('extNames').checked) msgs.push('提示詞裡沒有找到名單上的全名（只寫名字如「小明」不會被替換，請自己檢查）。');
+    if (!r.hasSeat && !r.hit) msgs.push('⚠ 提示詞裡看不到座號，AI 會照出現順序從 1 號編起，<b>請確認學生是照座號順序排列</b>，不然會填錯人。');
+    info.innerHTML = msgs.join('<br>');
+  };
+
+  function fixMessage() {
+    var you = $('optVoice').value === 'parent' ? '孩子' : '你';
+    return [
+      '請把你剛才寫的期末評語重新輸出，評語內容不要修改，只改格式：'
+    ].concat(formatRules({ external: true, voice: $('optVoice').value })).concat([
+      '- 如果原本評語中有學生姓名，請刪除或改成「' + you + '」，並把那位學生的座號放在行首。'
+    ]).join('\n');
+  }
+
+  function copyText(t, okMsg, ta) {
+    function ok() { toast(okMsg); }
+    function fallback() { if (ta) { var d = ta.closest('details'); if (d) d.open = true; ta.value = t; ta.select(); document.execCommand('copy'); ok(); } else window.prompt('請按 Ctrl+C 複製：', t); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+  }
+  $('extIn').addEventListener('input', render.external);
+  $('extNames').addEventListener('change', render.external);
+  $('optVoice').addEventListener('change', render.external);
+  $('btnExtCopy').onclick = function () { var r = buildExternal(); if (r) copyText(r.text, '已複製，貼給 AI 吧！', $('extOut')); };
+  $('btnFix').onclick = function () { copyText(fixMessage(), '已複製修正訊息，貼到同一個 AI 對話裡送出', null); };
+  render.prompt = function () {
+    var r = buildPrompt();
+    $('prompt').value = r.text;
+    $('stat').textContent = '共 ' + r.count + ' 位會請 AI 撰寫，其中 ' + r.filled + ' 位有標記' + (r.blank ? '、' + r.blank + ' 位沒有標記' + ($('optEmpty').value === 'skip' ? '（不撰寫）' : '（寫通用評語）') : '') + '。';
+    $('btnCopy').disabled = r.count === 0;
+  };
+  $('btnCopy').onclick = function () {
+    var t = buildPrompt().text;
+    function ok() { toast('已複製提示詞，去貼給 AI 吧！'); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+    function fallback() { var ta = $('prompt'); ta.closest('details').open = true; ta.select(); document.execCommand('copy'); ok(); }
+  };
+
+  render.table();
+  render.prompt();
+})();
+</script>
+</body>
+</html>
