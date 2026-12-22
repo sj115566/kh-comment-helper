@@ -105,6 +105,7 @@
   .shelf svg{flex:none}
   .bmcard{display:flex;flex-direction:column;gap:12px}
   .bmcard .what{margin:0;color:var(--mut)}
+  .byo{margin:0;padding:10px 12px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--mut)}
   .bmrow{margin:6px 0 0}
   .bm{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:12px 24px;border-radius:12px;font-size:18px;font-weight:700;text-decoration:none;background:var(--pri);color:var(--prifg);cursor:grab;box-shadow:0 6px 0 -1px rgba(0,0,0,.18)}
   .bm.life{background:var(--red);color:var(--redfg)}
@@ -258,7 +259,7 @@
       <p class="kicker">高雄市國小校務系統・導師用</p>
       <h1>期末評語，<br>交給 AI 寫，<br>一鍵填回系統。</h1>
       <p class="lede">兩個瀏覽器書籤加上這個網頁：請 AI 依每位孩子的特質寫評語，再把評語和生活檢核表直接填進校務系統。不用安裝軟體，也不用登入。</p>
-      <p class="heronote"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span><b>這個網站不會自己寫評語。</b>評語是由你自己打開的 AI（ChatGPT、Gemini、Claude 等）寫的；這裡負責產生給 AI 的提示詞，並把 AI 寫好的結果填進校務系統。</span></p>
+      <p class="heronote"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span><b>這個網站不會自己寫評語。</b>評語是由你自己打開的 AI（ChatGPT、Gemini、Claude 等）寫的；這裡負責產生給 AI 的提示詞，並把 AI 寫好的結果填進校務系統。<br>已經有慣用的評語產生工具？照樣用就好，書籤一樣能幫你一次填進全班。</span></p>
       <div class="cta">
         <a class="btn red" href="#install">安裝書籤（一次就好）</a>
         <a class="btn ghost" href="#tool">直接開始寫評語</a>
@@ -302,7 +303,8 @@
     <div class="grid2">
       <div class="card bmcard">
         <h3>評語自動填入</h3>
-        <p class="what">用在「文字描述總評」頁面：把 AI 寫好的全班評語一次填進每位學生的格子。</p>
+        <p class="what">用在「文字描述總評」頁面：把全班評語一次填進每位學生的格子，不用再一格一格複製貼上。</p>
+        <p class="byo">評語不一定要用本站產生：你習慣的評語產生器、AI，或自己在 Excel 寫好的評語都可以，整理成「座號＋評語」貼進書籤就能一次填入。</p>
         <p class="bmrow"><a class="bm" data-file="comment-fill.js" data-name="評語自動填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 評語自動填入</a></p>
         <div class="alt">
           <div class="alt-top"><b>拖不動？</b><button type="button" class="copybm" data-copy="comment-fill.js">複製書籤碼</button></div>
@@ -352,8 +354,9 @@
     <div class="grid2">
       <div class="card">
         <h3>寫評語，填入文字描述總評</h3>
+        <p class="muted" style="margin:0">評語怎麼來都可以：用本頁、用你習慣的評語產生工具，或自己寫在 Excel 裡。書籤負責最後一步，一次填進校務系統。</p>
         <ol class="steplist">
-          <li>用下方的<a href="#tool">評語提示詞產生器</a>（或其他網站的評語產生器）產生提示詞，貼給 AI。</li>
+          <li>準備評語：用下方的<a href="#tool">評語提示詞產生器</a>請 AI 寫，或用你習慣的工具。用其他工具時，可以先到下方「已經有其他評語產生器的提示詞？」補上格式，AI 寫出來的評語書籤才讀得懂。</li>
           <li>AI 回覆後，按它程式碼框右上角的「複製」。</li>
           <li>校務系統 → C00成績管理 → 01單科成績編修 → <b>文字描述總評</b>，選班級按「帶出」。</li>
           <li>點書籤列的「評語自動填入」，貼上 AI 的回覆，按「開始填入」。</li>

@@ -38,7 +38,7 @@
   panel.style.cssText = 'position:fixed;top:60px;right:20px;z-index:999999;background:#fff;border:2px solid #7c3aed;border-radius:12px;padding:16px;width:420px;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);font-family:sans-serif;font-size:15px;color:#243036;line-height:1.5';
   panel.innerHTML =
     '<div id="comment-fill-head" style="display:flex;align-items:center;gap:6px;cursor:move;margin-bottom:6px">' +
-    '<b style="font-size:17px;flex:1">期末評語自動填入 v1.6</b>' +
+    '<b style="font-size:17px;flex:1">期末評語自動填入 v1.7</b>' +
     '<button id="comment-fill-fold" style="background:#eee;border:0;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer">收合</button>' +
     '<button id="comment-fill-close" style="background:#eee;border:0;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer">關閉</button></div>' +
     '<div id="comment-fill-body">' +
