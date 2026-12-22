@@ -63,20 +63,100 @@
   dialog::backdrop{background:rgba(0,0,0,.35)}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
+  .topnav{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .topnav a{color:#fff;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;text-decoration:none;font-size:14px}
+  .topnav a:hover{background:rgba(255,255,255,.3)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cards.two{grid-template-columns:1fr 1fr}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;background:#fcfcfd}
+  .card > b:first-child{display:block;font-size:15px;margin-bottom:4px;color:var(--ink)}
+  .card.center{text-align:center}
+  .card.center details{text-align:left}
+  .card ol{padding-left:20px;margin:6px 0}
+  .flow{margin-top:12px;background:var(--p2);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+  .tooltitle{font-size:22px;margin:28px 0 12px;padding-top:8px;border-top:2px solid var(--line)}
+  section{scroll-margin-top:12px}
   .ext{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media (max-width:900px){.ext{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.palette{position:static}.steps{grid-template-columns:1fr}}
+  @media (max-width:900px){.cards,.cards.two{grid-template-columns:1fr}.ext{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.palette{position:static}.steps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <h1>期末評語小幫手</h1>
-  <p>點選每位學生的特質 → 產生提示詞給 AI 寫評語 → 用書籤一鍵填回校務系統　<small style="opacity:.75">v__VERSION__</small></p>
+  <h1>期末評語小幫手 <small style="font-size:14px;opacity:.75;font-weight:400">v__VERSION__</small></h1>
+  <p>幫導師用 AI 寫期末評語，並一鍵填進高雄市國小校務系統的「文字描述總評」和「生活檢核表」。</p>
+  <nav class="topnav"><a href="#about">這是什麼</a><a href="#install">① 安裝書籤</a><a href="#howto">② 使用方式</a><a href="#tool">③ 評語提示詞產生器</a></nav>
 </header>
 <main>
+  <section id="about">
+    <h2>這是什麼？</h2>
+    <p>這套工具由兩個<b>瀏覽器書籤</b>和<b>這個網頁</b>組成，不用安裝任何軟體，也不用登入：</p>
+    <div class="cards">
+      <div class="card"><b>📝 評語提示詞產生器（這個網頁）</b>點選每位學生的特質，產生提示詞貼給 ChatGPT、Gemini 等任一個 AI，請 AI 寫好全班評語。也可以用其他網站的評語產生器。</div>
+      <div class="card"><b>★ 評語自動填入（書籤）</b>在校務系統「文字描述總評」頁面點一下，把 AI 寫好的評語一次填進全班。</div>
+      <div class="card"><b>★ 生活檢核表填入（書籤）</b>依每位學生的評語，請 AI 判斷生活檢核表 25 個項目並寫好具體建議，再幫你填進系統。</div>
+    </div>
+    <div class="flow">安裝書籤（只要一次） → 用本頁產生提示詞，請 AI 寫評語 → 用書籤填入「文字描述總評」並存檔 → 用書籤填「生活檢核表」</div>
+    <ul class="note" style="margin:10px 0 0">
+      <li>需要電腦版的 Chrome 或 Edge（要有書籤列）。</li>
+      <li>書籤只會幫你填入，<b>不會自己按存檔</b>（生活檢核表的「全自動」模式除外，會先問你）；請檢查後再存檔。</li>
+      <li>給 AI 的提示詞只有座號，不含學生姓名；資料都只在你自己的電腦裡處理。</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>① 安裝書籤（只需一次）</h2>
+    <p>把下面的按鈕<b>用滑鼠按住，拖到瀏覽器上方的書籤列再放開</b>。看不到書籤列請按 <b>Ctrl+Shift+B</b>。兩個都裝好，書籤列就會多出「評語自動填入」和「生活檢核表填入」。</p>
+    <div class="cards two">
+      <div class="card center">
+        <p><a class="bm" data-file="comment-fill.js" data-name="評語自動填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 評語自動填入</a></p>
+        <details><summary>拖不動？改用複製書籤碼</summary>
+          <p>到書籤管理員新增書籤，名稱填「評語自動填入」，網址貼上：</p>
+          <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="comment-fill.js"></textarea>
+        </details>
+      </div>
+      <div class="card center">
+        <p><a class="bm" style="background:#0f766e" data-file="life-fill.js" data-name="生活檢核表填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 生活檢核表填入</a></p>
+        <details><summary>拖不動？改用複製書籤碼</summary>
+          <p>到書籤管理員新增書籤，名稱填「生活檢核表填入」，網址貼上：</p>
+          <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="life-fill.js"></textarea>
+        </details>
+      </div>
+    </div>
+    <p class="note">書籤會自動使用最新版，這個網站更新後不用重新安裝。</p>
+  </section>
+
+  <section id="howto">
+    <h2>② 使用方式</h2>
+    <div class="cards two">
+      <div class="card">
+        <b>寫評語並填入「文字描述總評」</b>
+        <ol>
+          <li>用下方的<a href="#tool">評語提示詞產生器</a>（或其他網站的評語產生器）產生提示詞，貼給 AI。</li>
+          <li>AI 回覆後，按它程式碼框右上角的「複製」。</li>
+          <li>校務系統 → C00成績管理 → 01單科成績編修 → <b>文字描述總評</b>，選班級按「帶出」。</li>
+          <li>點書籤列的「評語自動填入」，貼上 AI 的回覆，按「開始填入」。</li>
+          <li>檢查紫色格子（紅色＝超過 300 字），<b>最後自己按表格下方的「存檔」</b>。</li>
+        </ol>
+        <p class="note">小技巧：書籤面板上有「複製全班座號名單」，貼到本頁的「貼上全班名單」，就能看到姓名對照。</p>
+      </div>
+      <div class="card">
+        <b>依評語填「生活檢核表」</b>
+        <ol>
+          <li>先打開「文字描述總評」（帶出班級），再打開 C00成績管理 → 01單科成績編修 → <b>生活檢核表</b>。兩個分頁都開著，書籤就能直接讀到評語；沒開的話也可以手動貼上「座號：評語」。</li>
+          <li>點書籤列的「生活檢核表填入」→「複製提示詞」→ 貼給 AI。</li>
+          <li>把 AI 的回覆貼回書籤 →「檢查內容」，先看每位學生的等級和建議，不滿意直接改文字。</li>
+          <li>選擇填入方式：<b>半自動（推薦）</b>＝書籤先填好目前這位，你檢查後按系統的「存檔」，跳到下一位時會自動填好；<b>全自動</b>＝書籤一位一位填入並存檔，跑完再抽查。</li>
+        </ol>
+        <p class="note">判斷原則：評語沒提到的項目給「大部份做到」，明確稱讚的給「完全做到」，明確提到的問題才給「待改進」。每個類別都會產生一則具體建議，可以再修改或刪除。</p>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="tooltitle" id="tool">③ 評語提示詞產生器</h2>
   <div class="steps">
-    <div class="step"><b>① 標記學生特質</b>在下方點選每位學生的優點、待加強與擔任職務，也可以補充一句觀察。</div>
-    <div class="step"><b>② 複製提示詞給 AI</b>貼到 ChatGPT、Gemini、Claude 等任一個 AI，AI 會照固定格式寫好全班評語。</div>
-    <div class="step"><b>③ 書籤填回校務系統</b>複製 AI 的回覆，到「文字描述總評」點書籤貼上，檢查後按「存檔」。</div>
+    <div class="step"><b>1. 標記學生特質</b>在下方點選每位學生的優點、待加強與擔任職務，也可以補充一句觀察。</div>
+    <div class="step"><b>2. 複製提示詞給 AI</b>貼到 ChatGPT、Gemini、Claude 等任一個 AI，AI 會照固定格式寫好全班評語。</div>
+    <div class="step"><b>3. 用書籤填回校務系統</b>複製 AI 的回覆，到「文字描述總評」點「評語自動填入」書籤貼上，檢查後按「存檔」。</div>
   </div>
 
   <section>
@@ -150,43 +230,6 @@
       不用重來：按下面的按鈕，把複製的訊息貼到<b>同一個 AI 對話</b>送出，AI 就會用正確格式重新輸出。<br>
       <button id="btnFix" style="margin-top:6px">複製「修正格式」訊息</button>
     </div>
-  </section>
-
-  <section>
-    <h2>安裝「評語自動填入」書籤（只需一次）</h2>
-    <p>把紫色按鈕<b>按住拖到瀏覽器上方的書籤列</b>再放開（看不到書籤列請按 Ctrl+Shift+B）。</p>
-    <p><a class="bm" data-file="comment-fill.js" data-name="評語自動填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 評語自動填入</a></p>
-    <ol>
-      <li>校務系統 → C00成績管理 → 01單科成績編修 → <b>文字描述總評</b>，選班級按「帶出」。</li>
-      <li>點書籤列的「評語自動填入」，把 AI 的回覆貼上，按「開始填入」。</li>
-      <li>檢查紫色格子（紅色＝超過 300 字），<b>最後自己按表格下方的「存檔」</b>。</li>
-    </ol>
-    <p class="note">小技巧：書籤面板上有「複製全班座號名單」，複製後回到這頁按「貼上全班名單」，就能看到姓名對照。</p>
-    <details><summary>拖不動？改用複製書籤碼</summary>
-      <p>到書籤管理員新增書籤，名稱填「評語自動填入」，網址貼上：</p>
-      <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="comment-fill.js"></textarea>
-    </details>
-  </section>
-
-  <section>
-    <h2>加碼：用評語自動填「生活檢核表」</h2>
-    <p>評語填好之後，這個書籤會讀取每位學生的評語，請 AI 判斷生活檢核表 25 個項目的等級（完全做到／大部份做到／待改進），並幫每個類別寫好「具體建議」，再幫你填進系統。</p>
-    <p><a class="bm" style="background:#0f766e" data-file="life-fill.js" data-name="生活檢核表填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 生活檢核表填入</a></p>
-    <ol>
-      <li>在校務系統先打開「文字描述總評」（帶出班級），再打開 C00成績管理 → 01單科成績編修 → <b>生活檢核表</b>。兩個分頁都開著，書籤就能直接讀到評語；沒開的話也可以手動貼上「座號：評語」。</li>
-      <li>點書籤 → 「複製提示詞」→ 貼給 AI。</li>
-      <li>把 AI 的回覆貼回書籤 → 「檢查內容」，可以先看每位學生的等級和建議，不滿意直接改文字。</li>
-      <li>選擇填入方式：
-        <ul>
-          <li><b>半自動（推薦）</b>：書籤先填好目前這位，你檢查後按系統的「存檔」，跳到下一位時會自動填好。</li>
-          <li><b>全自動</b>：書籤一位一位填入並存檔，跑完再抽查。</li>
-        </ul></li>
-    </ol>
-    <p class="note">AI 的判斷原則：評語沒提到的項目給「大部份做到」，評語明確稱讚的給「完全做到」，只有評語明確提到的問題才給「待改進」。每個類別都會產生一則具體建議，老師可以在「檢查內容」或填入後再修改、刪除。</p>
-    <details><summary>拖不動？改用複製書籤碼</summary>
-      <p>到書籤管理員新增書籤，名稱填「生活檢核表填入」，網址貼上：</p>
-      <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="life-fill.js"></textarea>
-    </details>
   </section>
 </main>
 

@@ -11,7 +11,7 @@
 # 每次更新請改 VERSION，老師點書籤時面板標題會顯示版本，方便確認是不是最新版。
 import pathlib
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 here = pathlib.Path(__file__).parent
 out = here / "docs"
