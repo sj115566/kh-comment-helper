@@ -110,6 +110,13 @@
   details summary{cursor:pointer;color:var(--pri);padding:6px 0;font-weight:500}
   details textarea{margin-top:6px}
 
+  .alt{border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+  .alt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .alt-top b{font-size:15px}
+  .copybm{border-color:var(--pri);color:var(--pri);font-weight:700}
+  .copybm.ok{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+  .mini{margin:10px 0 4px;padding-left:22px;font-size:14px;color:var(--mut)}
+  .mini li{margin-bottom:4px}
   /* 使用方式 */
   .steplist{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
   .steplist li{position:relative;padding:0 0 16px 44px;counter-increment:s}
@@ -291,19 +298,33 @@
         <h3>評語自動填入</h3>
         <p class="what">用在「文字描述總評」頁面：把 AI 寫好的全班評語一次填進每位學生的格子。</p>
         <p class="bmrow"><a class="bm" data-file="comment-fill.js" data-name="評語自動填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 評語自動填入</a></p>
-        <details><summary>拖不動？改用複製書籤碼</summary>
-          <p class="note">到書籤管理員新增書籤，名稱填「評語自動填入」，網址貼上：</p>
-          <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="comment-fill.js"></textarea>
-        </details>
+        <div class="alt">
+          <div class="alt-top"><b>拖不動？</b><button type="button" class="copybm" data-copy="comment-fill.js">複製書籤碼</button></div>
+          <ol class="mini">
+            <li>按上面的「複製書籤碼」</li>
+            <li>在書籤列空白處按右鍵 →「新增網頁」（Edge 是「新增我的最愛」）</li>
+            <li>名稱填「評語自動填入」，網址欄清空後按 <kbd>Ctrl</kbd> + <kbd>V</kbd>，儲存</li>
+          </ol>
+          <details><summary>看書籤碼</summary>
+            <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="comment-fill.js"></textarea>
+          </details>
+        </div>
       </div>
       <div class="card bmcard">
         <h3>生活檢核表填入</h3>
         <p class="what">用在「生活檢核表」頁面：依每位學生的評語，請 AI 判斷 25 個項目並寫好具體建議，再幫你填入。</p>
         <p class="bmrow"><a class="bm life" data-file="life-fill.js" data-name="生活檢核表填入" href="#" onclick="alert('請把這個按鈕「拖」到書籤列，不是直接點它喔！');return false;">★ 生活檢核表填入</a></p>
-        <details><summary>拖不動？改用複製書籤碼</summary>
-          <p class="note">到書籤管理員新增書籤，名稱填「生活檢核表填入」，網址貼上：</p>
-          <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="life-fill.js"></textarea>
-        </details>
+        <div class="alt">
+          <div class="alt-top"><b>拖不動？</b><button type="button" class="copybm" data-copy="life-fill.js">複製書籤碼</button></div>
+          <ol class="mini">
+            <li>按上面的「複製書籤碼」</li>
+            <li>在書籤列空白處按右鍵 →「新增網頁」（Edge 是「新增我的最愛」）</li>
+            <li>名稱填「生活檢核表填入」，網址欄清空後按 <kbd>Ctrl</kbd> + <kbd>V</kbd>，儲存</li>
+          </ol>
+          <details><summary>看書籤碼</summary>
+            <textarea readonly style="width:100%;height:80px;font-size:12px" onclick="this.select()" data-code="life-fill.js"></textarea>
+          </details>
+        </div>
       </div>
     </div>
     <div class="tips">
@@ -775,6 +796,32 @@
 
   render.table();
   render.prompt();
+})();
+</script>
+<script>
+// 一鍵複製書籤碼（拖不動時用）
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('button.copybm'), function (b) {
+    var ta = document.querySelector('textarea[data-code="' + b.dataset.copy + '"]');
+    if (!/^https?:$/.test(location.protocol)) { b.disabled = true; b.title = '要部署到網站後才能複製'; return; }
+    b.addEventListener('click', function () {
+      var code = ta.value;
+      function ok() {
+        b.textContent = '已複製 ✓ 去書籤列按右鍵新增';
+        b.classList.add('ok');
+        clearTimeout(b._t);
+        b._t = setTimeout(function () { b.textContent = '複製書籤碼'; b.classList.remove('ok'); }, 4000);
+      }
+      function fallback() {
+        var d = ta.closest('details'); if (d) d.open = true;
+        ta.focus(); ta.select();
+        var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+        if (done) ok(); else alert('瀏覽器擋住了自動複製，請在下方反白的書籤碼上按 Ctrl + C。');
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(ok, fallback);
+      else fallback();
+    });
+  });
 })();
 </script>
 </body>
