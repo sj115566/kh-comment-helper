@@ -37,7 +37,11 @@
   panel.id = 'comment-fill-panel';
   panel.style.cssText = 'position:fixed;top:60px;right:20px;z-index:999999;background:#fff;border:2px solid #7c3aed;border-radius:12px;padding:16px;width:420px;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);font-family:sans-serif;font-size:15px;color:#243036;line-height:1.5';
   panel.innerHTML =
-    '<div style="font-weight:700;font-size:17px;margin-bottom:6px">期末評語自動填入 v1.1</div>' +
+    '<div id="comment-fill-head" style="display:flex;align-items:center;gap:6px;cursor:move;margin-bottom:6px">' +
+    '<b style="font-size:17px;flex:1">期末評語自動填入 v1.2</b>' +
+    '<button id="comment-fill-fold" style="background:#eee;border:0;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer">收合</button>' +
+    '<button id="comment-fill-close" style="background:#eee;border:0;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer">關閉</button></div>' +
+    '<div id="comment-fill-body">' +
     '<div style="margin-bottom:6px;font-size:14px">偵測到 <b>' + students.length + '</b> 位學生。三種貼法都可以：<br>' +
     '①「座號 評語」一行一位（從 Excel 複製兩欄最方便）<br>' +
     '②「座號 姓名 評語」（會核對姓名，對不上就不填）<br>' +
@@ -48,10 +52,26 @@
     '<button id="comment-fill-go" style="flex:1;background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:10px;font-size:16px;cursor:pointer">開始填入</button>' +
     '<button id="comment-fill-cancel" style="flex:1;background:#eee;border:0;border-radius:8px;padding:10px;font-size:16px;cursor:pointer">取消</button></div>' +
     '<button id="comment-fill-roster" style="margin-top:8px;width:100%;background:#fff;color:#7c3aed;border:1px solid #7c3aed;border-radius:8px;padding:6px;font-size:14px;cursor:pointer">複製全班座號名單（貼到評語提示詞產生器）</button>' +
-    '<div id="comment-fill-msg" style="margin-top:10px"></div>';
+    '</div><div id="comment-fill-msg" style="margin-top:10px"></div>';
   document.body.appendChild(panel);
   var cancelBtn = document.getElementById('comment-fill-cancel');
   cancelBtn.onclick = function () { panel.remove(); };
+  document.getElementById('comment-fill-close').onclick = function () { panel.remove(); };
+  // 收合（只留標題和結果訊息，方便看底下的表格）與拖曳
+  document.getElementById('comment-fill-fold').onclick = function () {
+    var b = document.getElementById('comment-fill-body'), hide = b.style.display !== 'none';
+    b.style.display = hide ? 'none' : 'block';
+    this.textContent = hide ? '展開' : '收合';
+    panel.style.width = hide ? '320px' : '420px';
+  };
+  document.getElementById('comment-fill-head').onmousedown = function (e) {
+    if (e.target.tagName === 'BUTTON') return;
+    var r = panel.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    function mv(ev) { panel.style.left = Math.max(0, ev.clientX - dx) + 'px'; panel.style.top = Math.max(0, ev.clientY - dy) + 'px'; panel.style.right = 'auto'; }
+    function up() { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    e.preventDefault();
+  };
   document.getElementById('comment-fill-text').focus();
   document.getElementById('comment-fill-roster').onclick = function () {
     var txt = students.map(function (s) { return s.seat + '\t' + s.name; }).join('\n');

@@ -67,7 +67,7 @@
   P.style.cssText = 'position:fixed;top:50px;right:16px;z-index:999999;background:#fff;border:2px solid #0f766e;border-radius:12px;padding:14px;width:460px;max-height:88vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);font-family:sans-serif;font-size:14px;color:#243036;line-height:1.55';
   var btn = 'border:0;border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;';
   P.innerHTML =
-    '<div id="lf-head" style="display:flex;justify-content:space-between;align-items:center;cursor:move;gap:6px"><b style="font-size:17px;flex:1">生活檢核表自動填入 v1.1</b>' +
+    '<div id="lf-head" style="display:flex;justify-content:space-between;align-items:center;cursor:move;gap:6px"><b style="font-size:17px;flex:1">生活檢核表自動填入 v1.2</b>' +
     '<button id="lf-fold" style="' + btn + 'background:#eee;padding:4px 10px">收合</button>' +
     '<button id="lf-close" style="' + btn + 'background:#eee;padding:4px 10px">關閉</button></div>' +
     '<div id="lf-body">' +
