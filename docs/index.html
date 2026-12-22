@@ -50,7 +50,7 @@
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative}
   .kicker{font-size:15px;opacity:.75;margin:0 0 10px}
   .hero h1{font-size:clamp(38px,5.4vw,58px);line-height:1.05;letter-spacing:.02em}
-  .lede{font-size:18px;margin:16px 0 22px;max-width:34em;opacity:.92}
+  .lede{font-size:18px;margin:16px 0 14px;max-width:34em;opacity:.92}
   .cta{display:flex;flex-wrap:wrap;gap:10px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer}
   .btn.red{background:var(--red);color:var(--redfg)}
@@ -94,6 +94,11 @@
   .muted{color:var(--mut)}
   kbd{font:600 13px/1 "Noto Sans TC",sans-serif;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 7px;background:var(--paper)}
 
+  .heronote{display:flex;gap:10px;align-items:flex-start;margin:0 0 22px;padding:12px 14px;border-radius:12px;background:rgba(243,240,230,.1);border:1px solid rgba(243,240,230,.25);font-size:15px;max-width:36em}
+  .heronote svg{flex:none;margin-top:3px}
+  .callout{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:12px;background:var(--hl);color:light-dark(#4a3a06,#f6e7b4);font-size:15px}
+  .callout svg{flex:none;margin-top:3px}
+  .callout b{display:block;font-size:16px}
   /* 安裝 */
   .install{background:var(--paper)}
   .shelf{display:flex;align-items:center;gap:10px;border:2px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:14px;margin-bottom:18px;background:var(--sunk)}
@@ -253,6 +258,7 @@
       <p class="kicker">高雄市國小校務系統・導師用</p>
       <h1>期末評語，<br>交給 AI 寫，<br>一鍵填回系統。</h1>
       <p class="lede">兩個瀏覽器書籤加上這個網頁：請 AI 依每位孩子的特質寫評語，再把評語和生活檢核表直接填進校務系統。不用安裝軟體，也不用登入。</p>
+      <p class="heronote"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span><b>這個網站不會自己寫評語。</b>評語是由你自己打開的 AI（ChatGPT、Gemini、Claude 等）寫的；這裡負責產生給 AI 的提示詞，並把 AI 寫好的結果填進校務系統。</span></p>
       <div class="cta">
         <a class="btn red" href="#install">安裝書籤（一次就好）</a>
         <a class="btn ghost" href="#tool">直接開始寫評語</a>
@@ -382,9 +388,10 @@
         <p>點選每位學生的特質，產生一段提示詞貼給 AI，AI 就會照書籤看得懂的格式寫好全班評語。資料會自動存在這台電腦，下次打開還在。</p>
       </div>
     </div>
+    <div class="callout"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><div><b>注意：這裡產生的是「提示詞」，不是評語。</b>按「複製提示詞」之後，要自己打開 ChatGPT、Gemini 等 AI 網站，把提示詞貼上送出，評語才會由 AI 寫出來。你需要有其中一個 AI 的帳號（免費版即可）。</div></div>
     <div class="steps">
       <div class="step"><b>1　標記學生特質</b>點選每位學生的優點、待加強與職務，可補一句觀察。</div>
-      <div class="step"><b>2　複製提示詞給 AI</b>貼到 ChatGPT、Gemini、Claude 等任一個 AI。</div>
+      <div class="step"><b>2　到 AI 網站產生評語</b>把提示詞貼到 ChatGPT、Gemini、Claude 等 AI，由 AI 寫出評語。</div>
       <div class="step"><b>3　用書籤填回系統</b>複製 AI 的回覆，到「文字描述總評」點書籤貼上。</div>
     </div>
 
@@ -429,7 +436,7 @@
       <h2>產生提示詞</h2>
       <div class="gen">
         <div>
-          <p class="ai">複製後，打開任一個 AI 貼上：
+          <p class="ai">本頁不會產生評語。複製後，打開任一個 AI 貼上送出：
             <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
             <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
             <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
@@ -468,7 +475,7 @@
 
 <footer>
   <div class="wrap">
-    <span>期末評語小幫手 v1.5</span>
+    <span>期末評語小幫手 v1.6</span>
     <span>資料只在你的瀏覽器處理・<a href="https://github.com/sj115566/kh-comment-helper" target="_blank" rel="noopener">原始碼</a></span>
   </div>
 </footer>
